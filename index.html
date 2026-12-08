@@ -44,6 +44,9 @@ button{font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 14px;bo
 .cam .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}
 .cam .start{position:absolute;inset:0;margin:auto;width:max-content;height:max-content}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.set{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.set summary{cursor:pointer;font-weight:600;min-height:32px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}.chk input{width:20px;min-height:20px}
+#dL a{margin-right:12px}
 #status{min-height:22px;margin:10px 0 0;font-size:14px;color:#fff}
 main{padding:18px max(4vw,16px) 60px}
 .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -113,6 +116,14 @@ a{color:inherit}
     <button id="copy">Copy CSV</button>
   </div>
   <p class="small" id="where">Loading library…</p>
+  <details class="set" id="setBox"><summary>Part data sources</summary>
+    <p class="small">Scanned parts get their description, category, package and datasheet filled in automatically.</p>
+    <label class="small" for="mkey">Mouser Search API key (free: mouser.com → My Mouser → APIs → Search API). Kept on this phone only.</label>
+    <div class="row"><input id="mkey" class="mono" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"><button id="mkeySave">Save</button></div>
+    <label class="chk"><input type="checkbox" id="useJlc" checked> Also use the JLCPCB / LCSC catalogue (no key needed)</label>
+    <div class="row"><button id="fillAll">Fill missing details for all parts</button></div>
+    <p class="small" id="fillMsg"></p>
+  </details>
 </div></main>
 
 <dialog id="dlg"><div class="dh"><h2 id="dT">New part</h2><p id="dS"></p></div>
@@ -129,7 +140,7 @@ a{color:inherit}
   <label><span id="qL">Quantity</span><input name="qty" type="number" inputmode="numeric" min="0" step="1"></label>
   <label><span>Lot / date code</span><input name="lot" class="mono"></label>
   <label class="w"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
-  <p class="w small" id="dL"></p>
+  <div class="w small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="dF" style="min-height:36px">Fetch details</button><span id="dL"></span></div>
   <details class="raw" id="dR"><summary>Label data</summary><code></code></details>
   <div class="acts"><button type="button" class="del" id="dDel">Delete</button><button type="button" id="dX">Cancel</button><button class="pri" id="dOk">Save</button></div>
 </form></dialog>
@@ -264,8 +275,9 @@ function openForm(it,scan){
   if(scan && (it.bags||[]).some(b=>b.lot&&b.lot===scan.lot&&b.order===scan.order&&b.qty===scan.qty)) warn.push('A bag with the same order, lot and quantity was already added. Saving adds it again.');
   w.hidden=!warn.length; w.textContent=warn.join(' ');
   $('#dR').hidden=!scan||!scan.raw; if(scan) $('#dR code').textContent=scan.raw.replace(/\x1d/g,'⟨GS⟩').replace(/\x1e/g,'⟨RS⟩').replace(/\x04/g,'⟨EOT⟩');
-  const mp=(it.mpn||'').trim();$('#dL').innerHTML=mp?`<a href="https://www.mouser.com/c/?q=${encodeURIComponent(mp)}" target="_blank" rel="noopener">Look up ${esc(mp)} on Mouser</a> for description and package`:'';
+  showLinks(it,'');
   $('#dlg').showModal();
+  if(scan&&it.mpn&&(!it.desc||!it.pkg)) fetchInto(it.mpn,true);
   if(!f.elements.mpn.value) f.elements.mpn.focus();
 }
 
@@ -287,6 +299,7 @@ $('#fm').addEventListener('submit',e=>{
   const wasExisting=!!items[id];
   for(const k of ['mfr','dpn','desc','val','pkg','cat','loc','notes']){const v=f[k].value.trim(); if(v||!pending||!wasExisting) it[k]=v}
   it.mpn=mpn; it.lot=f.lot.value.trim()||it.lot||'';
+  for(const k of ['ds','url','lcsc','src']) if(editing[k]) it[k]=editing[k];
   if(pending){
     it.qty=(wasExisting?(+it.qty||0):0)+n;
     const s=pending;
@@ -358,12 +371,110 @@ function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;
 $('#imp').addEventListener('change',async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
   const rows=parseCSV(await file.text()),h=(rows.shift()||[]).map(x=>x.trim().toLowerCase());
-  const map={mpn:'mpn',manufacturer:'mfr','distributor pn':'dpn',description:'desc',value:'val',package:'pkg',category:'cat',location:'loc',qty:'qty',lot:'lot',notes:'notes'};
+  const map={mpn:'mpn',manufacturer:'mfr','distributor pn':'dpn',description:'desc',value:'val',package:'pkg',category:'cat',location:'loc',qty:'qty',lot:'lot',notes:'notes',lcsc:'lcsc',datasheet:'ds'};
   let n=0;for(const row of rows){const o={};h.forEach((k,i)=>{if(map[k])o[map[k]]=row[i]??''});if(!o.mpn)continue;
     const id=idOf(o.mpn),ex=items[id]||{id,bags:[],created:Date.now()};
     items[id]={...ex,...Object.fromEntries(Object.entries(o).filter(([k,v])=>v!=='')),id,qty:parseInt(o.qty,10)||+ex.qty||0,updated:Date.now()};n++}
   writeLocal();render();toast(`Imported ${n} part${n===1?'':'s'}`);
 });
+/* ---------- part data lookup: Mouser API (key) + JLCPCB/LCSC catalogue ---------- */
+const KEY='partslib.mouserKey',JLC='partslib.useJlc';
+const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+const useJlc=()=>{try{return localStorage.getItem(JLC)!=='0'}catch(e){return true}};
+const PKG=/\b(01005|0201|0402|0603|0805|1206|1210|1812|2010|2512|SOT-?23(?:-\d)?|SOT-?223|SOT-?89|SOT-?363|SC-?70(?:-\d)?|SOD-?\d+[A-Z]*|SOIC-?\d+|SOP-?\d+|SSOP-?\d+|TSSOP-?\d+|MSOP-?\d+|VSSOP-?\d+|[UVWX]?QFN-?\d+|[UVWX]?DFN-?\d+|LQFP-?\d+|TQFP-?\d+|BGA-?\d+|TO-?\d+[A-Z\-]*\d*|DIP-?\d+|SMA|SMB|SMC|DO-?\d+[A-Z\-]*)\b/i;
+function valueFrom(d){
+  let m=d.match(/(\d+(?:[.,]\d+)?)\s*([kKmMgG]?)\s*(?:ohms?|Ω)/);if(m)return m[1].replace(',','.')+(m[2]||'').replace('K','k').replace('m','m');
+  m=d.match(/(\d+(?:[.,]\d+)?)\s*([pnuµm])F\b/);if(m)return m[1].replace(',','.')+m[2].replace('µ','u')+'F';
+  m=d.match(/(\d+(?:[.,]\d+)?)\s*([nuµm])H\b/);if(m)return m[1].replace(',','.')+m[2].replace('µ','u')+'H';
+  m=d.match(/(\d+(?:\.\d+)?)\s*MHz\b/i);if(m)return m[1]+'MHz';
+  return '';
+}
+function catFrom(t){
+  const c=[[/resistor|thermistor|potentiometer/i,'Resistors'],[/capacitor|mlcc/i,'Capacitors'],[/inductor|ferrite|choke/i,'Inductors'],[/\bled\b|light emitting/i,'LEDs'],
+   [/diode|rectifier|zener|tvs|schottky|esd suppress/i,'Diodes'],[/mosfet|transistor|bjt|igbt/i,'Transistors'],[/connector|header|socket|terminal/i,'Connectors'],
+   [/crystal|oscillator|resonator/i,'Crystals'],[/switch|button/i,'Switches'],[/fuse|battery/i,'Power'],[/module|board|kit/i,'Modules'],
+   [/regulator|amplifier|op ?amp|microcontroller|mcu|converter|driver|interface|logic|memory|sensor|ic\b|integrated/i,'ICs']];
+  for(const [r,n] of c) if(r.test(t)) return n; return '';
+}
+const https=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
+async function mouser(mpn){
+  const k=getKey();if(!k)return null;
+  const go=async opt=>{
+    const r=await fetch('https://api.mouser.com/api/v1/search/partnumber?apiKey='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({SearchByPartRequest:{mouserPartNumber:mpn,partSearchOptions:opt}})});
+    const j=await r.json();
+    if(j.Errors?.length) throw new Error('Mouser: '+(j.Errors[0].Message||'error'));
+    return j.SearchResults?.Parts||[];
+  };
+  let parts=await go('Exact');if(!parts.length)parts=await go('None');
+  const U=mpn.toUpperCase(),p=parts.find(x=>(x.ManufacturerPartNumber||'').toUpperCase()===U)||parts.find(x=>(x.MouserPartNumber||'').toUpperCase().endsWith(U))||parts[0];
+  if(!p)return null;
+  const attr=(p.ProductAttributes||[]).find(a=>/package|case/i.test(a.AttributeName||''));
+  const desc=String(p.Description||'');
+  return {src:'Mouser',mfr:p.Manufacturer||'',dpn:p.MouserPartNumber||'',desc,cat:catFrom((p.Category||'')+' '+desc)||p.Category||'',
+    pkg:(attr?.AttributeValue||'').trim()||(desc.match(PKG)||[])[0]||'',val:valueFrom(desc),ds:https(p.DataSheetUrl),url:https(p.ProductDetailUrl),exact:(p.ManufacturerPartNumber||'').toUpperCase()===U};
+}
+async function jlc(mpn){
+  if(!useJlc())return null;
+  const r=await fetch('https://jlcsearch.tscircuit.com/api/search?limit=10&q='+encodeURIComponent(mpn));
+  const list=(await r.json()).components||[],U=mpn.toUpperCase();
+  const c=list.find(x=>String(x.mfr||'').toUpperCase()===U);
+  if(!c)return null;
+  const desc=String(c.description||'').replace(/\s*ROHS\s*$/i,'');
+  return {src:'LCSC',desc,pkg:String(c.package||''),val:valueFrom(desc),cat:catFrom(desc),lcsc:c.lcsc?'C'+c.lcsc:'',url:c.lcsc?'https://www.lcsc.com/product-detail/C'+c.lcsc+'.html':''};
+}
+async function lookup(mpn){
+  const out={},errs=[];
+  const [m,j]=await Promise.allSettled([mouser(mpn),jlc(mpn)]);
+  if(m.status==='rejected')errs.push(m.reason.message||'Mouser failed');
+  if(j.status==='rejected')errs.push('LCSC lookup failed');
+  const a=m.value,b=j.value;
+  for(const src of [a,b]) if(src) for(const [k,v] of Object.entries(src)) if(v&&!out[k]&&k!=='url'&&k!=='src'&&k!=='exact') out[k]=v;
+  if(a?.url)out.url=a.url;else if(b?.url)out.url=b.url;
+  out.src=[a&&'Mouser',b&&'LCSC'].filter(Boolean).join(' + ');
+  return {d:out,errs,found:!!(a||b)};
+}
+function showLinks(it,note){
+  const L=[];
+  if(note)L.push(`<span>${esc(note)}</span>`);
+  if(it.src)L.push(`<span>From ${esc(it.src)}</span>`);
+  if(https(it.ds))L.push(`<a href="${esc(it.ds)}" target="_blank" rel="noopener">Datasheet</a>`);
+  if(https(it.url))L.push(`<a href="${esc(it.url)}" target="_blank" rel="noopener">Product page</a>`);
+  if(it.lcsc)L.push(`<span class="mono">LCSC ${esc(it.lcsc)}</span>`);
+  if(!it.url&&it.mpn)L.push(`<a href="https://www.mouser.com/c/?q=${encodeURIComponent(it.mpn)}" target="_blank" rel="noopener">Search Mouser</a>`);
+  $('#dL').innerHTML=L.join(' ');
+}
+async function fetchInto(mpn,auto){
+  if(!getKey()&&!useJlc()){showLinks(editing,auto?'':'Add a Mouser API key under Part data sources.');return}
+  const ed=editing;showLinks(ed,'Fetching details…');
+  let res;try{res=await lookup(mpn)}catch(e){if(editing===ed)showLinks(ed,'Lookup failed: '+e.message);return}
+  if(editing!==ed||!$('#dlg').open)return;
+  const f=$('#fm').elements,{d}=res;
+  for(const k of ['mfr','dpn','desc','val','pkg','cat']) if(!f[k].value.trim()&&d[k]) f[k].value=d[k];
+  for(const k of ['ds','url','lcsc','src']) if(d[k]&&!ed[k]) ed[k]=d[k];
+  const note=res.found?'':(res.errs.join('; ')||(getKey()?'Not found on Mouser or LCSC.':'Not in the LCSC catalogue. Add a Mouser API key for better coverage.'));
+  showLinks(ed,res.errs.length&&res.found?res.errs.join('; '):note);
+}
+$('#dF').onclick=()=>{const m=$('#fm').elements.mpn.value.trim();if(m)fetchInto(m,false)};
+$('#mkey').value=getKey();
+$('#mkeySave').onclick=()=>{try{localStorage.setItem(KEY,$('#mkey').value.trim())}catch(e){}toast($('#mkey').value.trim()?'Mouser key saved':'Mouser key removed')};
+$('#useJlc').checked=useJlc();
+$('#useJlc').onchange=e=>{try{localStorage.setItem(JLC,e.target.checked?'1':'0')}catch(err){}};
+let filling=false;
+$('#fillAll').onclick=async()=>{
+  if(filling){filling=false;return}
+  const todo=Object.values(items).filter(i=>!i.desc||!i.pkg||!i.cat);
+  if(!todo.length){$('#fillMsg').textContent='Every part already has a description, package and category.';return}
+  filling=true;$('#fillAll').textContent='Stop';let n=0,ok=0;
+  for(const it of todo){
+    if(!filling)break;
+    $('#fillMsg').textContent=`Looking up ${++n} of ${todo.length}: ${it.mpn}`;
+    try{const {d,found}=await lookup(it.mpn);
+      if(found){const u={...items[it.id]};for(const k of ['mfr','dpn','desc','val','pkg','cat','ds','url','lcsc','src']) if(!u[k]&&d[k]) u[k]=d[k];u.updated=Date.now();await put(u);ok++}}catch(e){}
+    await new Promise(r=>setTimeout(r,2100)); // Mouser allows 30 requests a minute
+  }
+  filling=false;$('#fillAll').textContent='Fill missing details for all parts';$('#fillMsg').textContent=`Updated ${ok} of ${n} parts.`;
+};
+
 const goRaw=()=>{const v=$('#raw').value;if(!v.trim())return;$('#raw').value='';ingest(v)};
 $('#rawGo').onclick=goRaw;
 $('#raw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goRaw()}});
@@ -378,7 +489,7 @@ $('#list').addEventListener('click',e=>{
 });
 
 function csv(){
-  const cols=['mpn','mfr','dpn','desc','val','pkg','cat','loc','qty','lot','notes'],head=['MPN','Manufacturer','Distributor PN','Description','Value','Package','Category','Location','Qty','Lot','Notes','Last order','Bags','Updated'];
+  const cols=['mpn','mfr','dpn','desc','val','pkg','cat','loc','qty','lot','notes','lcsc','ds'],head=['MPN','Manufacturer','Distributor PN','Description','Value','Package','Category','Location','Qty','Lot','Notes','LCSC','Datasheet','Last order','Bags','Updated'];
   const q=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=Object.values(items).sort((a,b)=>a.mpn.localeCompare(b.mpn)).map(i=>{const b=(i.bags||[]).at(-1)||{};
     return [...cols.map(c=>i[c]),b.order||'',(i.bags||[]).length,i.updated?new Date(i.updated).toLocaleDateString():''].map(q).join(',')});

@@ -7,6 +7,9 @@ and keeps a library of your parts.
 - Live camera: point at the square 2D code, it beeps and opens the part.
 - Reads manufacturer part number, manufacturer, quantity, PO, order and country of origin.
 - Scanning a part you already have adds to its quantity and keeps a per-bag history.
+- Part details filled in automatically: Mouser Search API (free key, saved only on the phone) and the
+  JLCPCB/LCSC catalogue via jlcsearch.tscircuit.com (no key). Description, value, package, category,
+  Mouser and LCSC numbers, datasheet link. "Fill missing details" updates the whole library.
 - Search, categories, locations, +/- stock, CSV export and import.
 - Data stays in the phone's browser (localStorage). Export a CSV now and then as a backup.
 
