@@ -20,10 +20,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 .mono{font-family:"Red Hat Mono",ui-monospace,monospace}
-.band{background:var(--band);color:#fff;padding:22px max(4vw,16px) 24px}
+.band{background:var(--band);color:#fff;padding:10px max(3vw,12px) 12px}
 .wrap{max-width:760px;margin:0 auto}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-h1{font-size:clamp(30px,7vw,40px)}
+h1{font-size:22px}
 .stat{color:#c6d0ea;font-size:14px}.stat b{color:#fff;font-size:17px}
 .scan{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:18px;min-height:76px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 20px "Red Hat Display",sans-serif;cursor:pointer}
 .scan svg{width:34px;height:34px}
@@ -37,18 +37,19 @@ button{font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 14px;bo
 .pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .hint{font-size:13px;color:#9fb0d8;margin:8px 0 0}
 
-.cam{position:relative;margin-top:16px;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:52vh;width:100%}
+.cam{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/10;max-height:34vh;width:100%}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cam .vf{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff8;border-radius:12px;box-shadow:0 0 0 100vmax #0005;transition:border-color .15s}
+.cam .vf{position:absolute;left:50%;top:50%;height:72%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff8;border-radius:12px;box-shadow:0 0 0 100vmax #0005;transition:border-color .15s}
 .cam.hit .vf{border-color:var(--acc)}
-.cam .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}
+.cam .msg{position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}
 .cam .start{position:absolute;inset:0;margin:auto;width:max-content;height:max-content}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.band .ov,.ov{position:absolute;top:8px;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:#000a;color:#fff;font:600 13px 'Red Hat Text',sans-serif;display:flex;align-items:center;cursor:pointer}.ovl{left:8px}.ovr{right:8px}
+.band .row{margin-top:8px}.band .row input,.band .row button{min-height:40px}
 .set{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.set summary{cursor:pointer;font-weight:600;min-height:32px}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}.chk input{width:20px;min-height:20px}
 #dL a{margin-right:12px}
-#status{min-height:22px;margin:10px 0 0;font-size:14px;color:#fff}
-main{padding:18px max(4vw,16px) 60px}
+#status{margin:6px 0 0;font-size:14px;color:#fff}#status:empty{display:none}
+main{padding:12px max(3vw,12px) 60px}
 .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px}
 .chip{flex:none;min-height:34px;padding:0 12px;border-radius:999px;font-size:14px}
@@ -65,39 +66,39 @@ li.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding
 .empty{padding:40px 8px;text-align:center;color:var(--mute)}
 .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .small{font-size:13px;color:var(--mute);margin-top:10px}
-dialog{width:min(560px,100vw - 20px);max-height:92vh;border:0;border-radius:16px;padding:0;background:var(--panel);color:var(--ink)}
+dialog{width:min(560px,100vw - 16px);max-height:94dvh;border:0;border-radius:16px;padding:0;background:var(--panel);color:var(--ink)}
 dialog::backdrop{background:#0008}
-.dh{background:var(--band);color:#fff;padding:16px 18px}
-.dh h2{font-size:22px}.dh p{margin:4px 0 0;font-size:13px;color:#c6d0ea}
-form.f{padding:14px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
-.f label{display:block;font-size:13px;color:var(--mute)}.f label span{display:block;margin-bottom:3px}
+.dh{background:var(--band);color:#fff;padding:10px 14px}
+.dh h2{font-size:18px}.dh p{margin:4px 0 0;font-size:13px;color:#c6d0ea}
+form.f{padding:10px 14px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.f input,.f textarea{min-height:40px;padding:7px 10px}
+.more{grid-column:1/-1}.more summary{cursor:pointer;font-size:13px;color:var(--mute);min-height:30px}.more>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;margin-top:4px}
+.f label{display:block;font-size:13px;color:var(--mute)}.f label span{display:block;margin-bottom:2px;font-size:12px}
 .f .w{grid-column:1/-1}
-.f .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.f .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:var(--panel);padding:10px 0 12px;border-top:1px solid var(--line)}
 .f .acts .del{margin-right:auto;color:var(--acc)}
 .warn{grid-column:1/-1;background:var(--soft);border-left:3px solid var(--acc);padding:8px 10px;font-size:14px;border-radius:6px}
 details.raw{grid-column:1/-1;font-size:13px;color:var(--mute)}details.raw code{overflow-wrap:anywhere;white-space:pre-wrap}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;max-width:92vw;font-size:15px;z-index:9}
 #toast button{min-height:34px;background:transparent;color:var(--acc);border:0;font-weight:700}
 a{color:inherit}
-@media(max-width:480px){form.f{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){li.it.new{animation:hl 1.6s ease-out}@keyframes hl{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}to{background:transparent}}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <div class="top"><h1>Parts library</h1><div class="stat"><b id="nParts">0</b> parts · <b id="nPcs">0</b> pcs</div></div>
+  <div class="top"><h1>Parts</h1><div class="stat"><b id="nParts">0</b> parts · <b id="nPcs">0</b> pcs</div></div>
   <div class="cam" id="camBox">
     <video id="vid" playsinline muted></video><div class="vf"></div>
     <button class="scan start" id="camGo">Start camera</button>
     <div class="msg" id="camMsg"></div>
+    <label class="ov ovl" for="pic">Photo</label><button class="ov ovr" id="camStop" hidden>Pause</button>
   </div>
-  <div class="row2"><button id="camStop">Pause camera</button><label class="scan" for="pic" style="margin:0;min-height:44px;font-size:15px;background:#132a5e;border:1px solid #2b4483">From photo</label></div>
   <input id="pic" type="file" accept="image/*" hidden>
   <div class="row">
-    <input id="raw" placeholder="Or paste / USB scanner input" autocomplete="off" spellcheck="false" aria-label="Barcode text">
+    <input id="raw" placeholder="Paste or USB scanner" autocomplete="off" spellcheck="false" aria-label="Barcode text">
     <button id="rawGo">Add</button>
   </div>
-  <p class="hint">Point at the square 2D code on the bag label. It beeps when it reads it.</p>
   <p id="status" role="status"></p>
 </div></header>
 
@@ -130,19 +131,21 @@ a{color:inherit}
 <form class="f" id="fm" method="dialog">
   <div class="warn" id="dW" hidden></div>
   <label class="w"><span>Manufacturer part no.</span><input name="mpn" class="mono" required autocapitalize="characters"></label>
-  <label><span>Manufacturer</span><input name="mfr"></label>
-  <label><span>Distributor part no.</span><input name="dpn" class="mono"></label>
   <label class="w"><span>Description</span><input name="desc" placeholder="e.g. 10k 0603 1% resistor"></label>
   <label><span>Value</span><input name="val" placeholder="e.g. 4.7k"></label>
   <label><span>Package</span><input name="pkg" list="pkgList" placeholder="e.g. 0603"></label>
   <label><span>Category</span><input name="cat" list="catList"></label>
   <label><span>Location</span><input name="loc" list="locList" placeholder="Box / drawer"></label>
   <label><span id="qL">Quantity</span><input name="qty" type="number" inputmode="numeric" min="0" step="1"></label>
-  <label><span>Lot / date code</span><input name="lot" class="mono"></label>
-  <label class="w"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
+  <label><span>Manufacturer</span><input name="mfr"></label>
+  <details class="more"><summary>More: distributor no., lot, notes</summary><div>
+    <label><span>Distributor part no.</span><input name="dpn" class="mono"></label>
+    <label><span>Lot / date code</span><input name="lot" class="mono"></label>
+    <label class="w" style="grid-column:1/-1"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
+  </div></details>
   <div class="w small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="dF" style="min-height:36px">Fetch details</button><span id="dL"></span></div>
   <details class="raw" id="dR"><summary>Label data</summary><code></code></details>
-  <div class="acts"><button type="button" class="del" id="dDel">Delete</button><button type="button" id="dX">Cancel</button><button class="pri" id="dOk">Save</button></div>
+  <div class="acts"><button type="button" class="del" id="dDel">Delete</button><button type="button" id="dX">Cancel</button><button class="pri" id="dOk" autofocus>Save</button></div>
 </form></dialog>
 <datalist id="catList"></datalist><datalist id="pkgList"></datalist><datalist id="locList"></datalist>
 <div id="toast" role="status"><span></span><button type="button">Undo</button></div>
@@ -278,7 +281,7 @@ function openForm(it,scan){
   showLinks(it,'');
   $('#dlg').showModal();
   if(scan&&it.mpn&&(!it.desc||!it.pkg)) fetchInto(it.mpn,true);
-  if(!f.elements.mpn.value) f.elements.mpn.focus();
+  if(!f.elements.mpn.value) f.elements.mpn.focus(); else $('#dOk').focus({focusVisible:false});
 }
 
 function ingest(text){
@@ -331,35 +334,46 @@ async function camStart(){
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},focusMode:'continuous'},audio:false});
     vid.srcObject=stream;await vid.play();
     const tr=stream.getVideoTracks()[0];try{const c=tr.getCapabilities?.();if(c?.focusMode?.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
-    $('#camGo').hidden=true;$('#camStop').textContent='Pause camera';paused=false;$('#camMsg').textContent='Looking for a 2D code…';
-    await zxing();tick();
+    $('#camGo').hidden=true;$('#camStop').hidden=false;$('#camStop').textContent='Pause';paused=false;$('#camMsg').textContent='Looking for a 2D code…';
+    await zxing();next();
   }catch(e){$('#camMsg').textContent='';status(e.name==='NotAllowedError'?'Camera permission was denied. Allow it in the browser settings for this site.':'Camera error: '+e.message,1);$('#camGo').hidden=false}
 }
-function camStop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;clearTimeout(loopT);$('#camGo').hidden=false;$('#camMsg').textContent='';$('#camStop').textContent='Pause camera'}
+function camStop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;clearTimeout(loopT);$('#camGo').hidden=false;$('#camMsg').textContent='';$('#camStop').hidden=true}
+let nd=null,frame=0;
+(async()=>{try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('data_matrix'))nd=new BarcodeDetector({formats:['data_matrix']})}catch(e){}})();
+function next(){if(!stream)return;if(vid.requestVideoFrameCallback)vid.requestVideoFrameCallback(()=>tick());else loopT=setTimeout(tick,16)}
+function found(text){
+  if(text===lastTxt&&Date.now()-lastAt<4000)return;
+  lastTxt=text;beep();$('#camBox').classList.add('hit');setTimeout(()=>$('#camBox').classList.remove('hit'),400);
+  ingest(text);
+}
 async function tick(){
   clearTimeout(loopT);
   if(!stream)return;
   if(!busy&&!paused&&!$('#dlg').open&&vid.readyState>=2){
     busy=true;
     try{
-      const vw=vid.videoWidth,vh=vid.videoHeight,k=Math.min(1,1280/Math.max(vw,vh));
-      grab.width=Math.round(vw*k);grab.height=Math.round(vh*k);
-      gx.drawImage(vid,0,0,grab.width,grab.height);
-      const Z=await zxing();
-      const r=await Z.readBarcodes(gx.getImageData(0,0,grab.width,grab.height),{formats:['DataMatrix','QRCode'],tryHarder:true,tryRotate:true,tryInvert:false,tryDownscale:true,textMode:'Plain',maxNumberOfSymbols:1});
-      const hit=pick(r);
-      if(hit&&!(hit.text===lastTxt&&Date.now()-lastAt<4000)){
-        lastTxt=hit.text;beep();$('#camBox').classList.add('hit');setTimeout(()=>$('#camBox').classList.remove('hit'),400);
-        ingest(hit.text);
+      let text=null;
+      if(nd){const r=await nd.detect(vid);const b=r.find(x=>/^\[\)>/.test(x.rawValue))||r[0];if(b)text=b.rawValue}
+      else{
+        // alternate: whole frame at 720px, then the centre (the viewfinder area) at full detail
+        const vw=vid.videoWidth,vh=vid.videoHeight,crop=frame++%2===1;
+        const sw=crop?Math.round(vh*0.8):vw,sh=crop?sw:vh,sx=(vw-sw)/2,sy=(vh-sh)/2,k=Math.min(1,720/Math.max(sw,sh));
+        grab.width=Math.round(sw*k);grab.height=Math.round(sh*k);
+        gx.drawImage(vid,sx,sy,sw,sh,0,0,grab.width,grab.height);
+        const Z=await zxing();
+        const hit=pick(await Z.readBarcodes(gx.getImageData(0,0,grab.width,grab.height),{formats:['DataMatrix'],tryHarder:true,tryRotate:true,tryInvert:false,tryDownscale:true,textMode:'Plain',maxNumberOfSymbols:1}));
+        if(hit)text=hit.text;
       }
+      if(text)found(text);
     }catch(e){}
     busy=false;
   }
-  loopT=setTimeout(tick,120);
+  next();
 }
 let ac;function beep(){try{navigator.vibrate?.(80);ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1800;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
 $('#camGo').onclick=camStart;
-$('#camStop').onclick=()=>{if(!stream){camStart();return}paused=!paused;$('#camStop').textContent=paused?'Resume camera':'Pause camera';$('#camMsg').textContent=paused?'Paused':'Looking for a 2D code…';if(paused)vid.pause();else vid.play()};
+$('#camStop').onclick=()=>{if(!stream){camStart();return}paused=!paused;$('#camStop').textContent=paused?'Resume':'Pause';$('#camMsg').textContent=paused?'Paused':'Looking for a 2D code…';if(paused)vid.pause();else{vid.play();next()}};
 $('#dlg').addEventListener('close',()=>{lastAt=Date.now()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)camStop()});
 
@@ -416,8 +430,8 @@ async function mouser(mpn){
 async function jlc(mpn){
   if(!useJlc())return null;
   const r=await fetch('https://jlcsearch.tscircuit.com/api/search?limit=10&q='+encodeURIComponent(mpn));
-  const list=(await r.json()).components||[],U=mpn.toUpperCase();
-  const c=list.find(x=>String(x.mfr||'').toUpperCase()===U);
+  const list=(await r.json()).components||[],N=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,''),U=N(mpn);
+  const c=list.find(x=>N(x.mfr)===U);
   if(!c)return null;
   const desc=String(c.description||'').replace(/\s*ROHS\s*$/i,'');
   return {src:'LCSC',desc,pkg:String(c.package||''),val:valueFrom(desc),cat:catFrom(desc),lcsc:c.lcsc?'C'+c.lcsc:'',url:c.lcsc?'https://www.lcsc.com/product-detail/C'+c.lcsc+'.html':''};
