@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parts Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: workshop-clinical, terse, flat.
+   IDEA: a parts-bin drawer label — part number big, count big, location small.
+   PICTURE: the scan button and the live library list are the picture.
+   COLOUR and TYPE: oxford blue band, white panels, magenta for counts/actions; Red Hat Display + Text, Mono for part numbers.
+   LAYOUT: one column, phone first; band with scan actions, then search and list. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#ffffff,#0e1a3a);--ink:light-dark(#0b1424,#e8ecf6);
+--mute:light-dark(#5a6478,#9aa6c2);--line:light-dark(#dde2ec,#22305a);--band:#0b1f4b;--acc:#e0115f;--soft:light-dark(#f3f5f9,#0b1633)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+.band{background:var(--band);color:#fff;padding:22px max(4vw,16px) 24px}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(30px,7vw,40px)}
+.stat{color:#c6d0ea;font-size:14px}.stat b{color:#fff;font-size:17px}
+.scan{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:18px;min-height:76px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 20px "Red Hat Display",sans-serif;cursor:pointer}
+.scan svg{width:34px;height:34px}
+.scan:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+.row{display:flex;gap:8px;margin-top:10px}
+.row input{flex:1}
+input,select,textarea{font:16px "Red Hat Text",sans-serif;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%}
+.band input{background:#132a5e;border-color:#2b4483;color:#fff}.band input::placeholder{color:#9fb0d8}
+button{font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.band button{background:#132a5e;border-color:#2b4483;color:#fff}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.hint{font-size:13px;color:#9fb0d8;margin:8px 0 0}
+
+.cam{position:relative;margin-top:16px;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:52vh;width:100%}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .vf{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff8;border-radius:12px;box-shadow:0 0 0 100vmax #0005;transition:border-color .15s}
+.cam.hit .vf{border-color:var(--acc)}
+.cam .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}
+.cam .start{position:absolute;inset:0;margin:auto;width:max-content;height:max-content}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+#status{min-height:22px;margin:10px 0 0;font-size:14px;color:#fff}
+main{padding:18px max(4vw,16px) 60px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px}
+.chip{flex:none;min-height:34px;padding:0 12px;border-radius:999px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul{list-style:none;margin:8px 0 0;padding:0}
+li.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .main{cursor:pointer}
+.mpn{font-size:17px;font-weight:500;overflow-wrap:anywhere}
+.sub{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12.5px;padding:1px 8px;border-radius:6px;background:var(--soft);color:var(--ink);margin:4px 6px 0 0}
+.qty{display:flex;align-items:center;gap:4px}
+.qty b{min-width:3.2ch;text-align:right;font:700 22px "Red Hat Display",sans-serif;color:var(--acc);font-variant-numeric:tabular-nums}
+.qty button{width:40px;padding:0;font-size:20px}
+.empty{padding:40px 8px;text-align:center;color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.small{font-size:13px;color:var(--mute);margin-top:10px}
+dialog{width:min(560px,100vw - 20px);max-height:92vh;border:0;border-radius:16px;padding:0;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dh{background:var(--band);color:#fff;padding:16px 18px}
+.dh h2{font-size:22px}.dh p{margin:4px 0 0;font-size:13px;color:#c6d0ea}
+form.f{padding:14px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.f label{display:block;font-size:13px;color:var(--mute)}.f label span{display:block;margin-bottom:3px}
+.f .w{grid-column:1/-1}
+.f .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.f .acts .del{margin-right:auto;color:var(--acc)}
+.warn{grid-column:1/-1;background:var(--soft);border-left:3px solid var(--acc);padding:8px 10px;font-size:14px;border-radius:6px}
+details.raw{grid-column:1/-1;font-size:13px;color:var(--mute)}details.raw code{overflow-wrap:anywhere;white-space:pre-wrap}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;max-width:92vw;font-size:15px;z-index:9}
+#toast button{min-height:34px;background:transparent;color:var(--acc);border:0;font-weight:700}
+a{color:inherit}
+@media(max-width:480px){form.f{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){li.it.new{animation:hl 1.6s ease-out}@keyframes hl{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}to{background:transparent}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top"><h1>Parts library</h1><div class="stat"><b id="nParts">0</b> parts · <b id="nPcs">0</b> pcs</div></div>
+  <div class="cam" id="camBox">
+    <video id="vid" playsinline muted></video><div class="vf"></div>
+    <button class="scan start" id="camGo">Start camera</button>
+    <div class="msg" id="camMsg"></div>
+  </div>
+  <div class="row2"><button id="camStop">Pause camera</button><label class="scan" for="pic" style="margin:0;min-height:44px;font-size:15px;background:#132a5e;border:1px solid #2b4483">From photo</label></div>
+  <input id="pic" type="file" accept="image/*" hidden>
+  <div class="row">
+    <input id="raw" placeholder="Or paste / USB scanner input" autocomplete="off" spellcheck="false" aria-label="Barcode text">
+    <button id="rawGo">Add</button>
+  </div>
+  <p class="hint">Point at the square 2D code on the bag label. It beeps when it reads it.</p>
+  <p id="status" role="status"></p>
+</div></header>
+
+<main><div class="wrap">
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search part, description, location…" aria-label="Search">
+    <select id="sort" aria-label="Sort"><option value="upd">Recent</option><option value="mpn">Part no.</option><option value="loc">Location</option><option value="qty">Qty</option></select>
+  </div>
+  <div class="chips" id="cats"></div>
+  <ul id="list"></ul>
+  <div class="foot">
+    <button id="addMan">Add manually</button>
+    <button id="exp">Download CSV</button>
+    <label class="scan" for="imp" style="margin:0;min-height:44px;font:600 15px 'Red Hat Text',sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--line);width:auto;padding:0 14px">Import CSV</label>
+    <input id="imp" type="file" accept=".csv,text/csv" hidden>
+    <button id="copy">Copy CSV</button>
+  </div>
+  <p class="small" id="where">Loading library…</p>
+</div></main>
+
+<dialog id="dlg"><div class="dh"><h2 id="dT">New part</h2><p id="dS"></p></div>
+<form class="f" id="fm" method="dialog">
+  <div class="warn" id="dW" hidden></div>
+  <label class="w"><span>Manufacturer part no.</span><input name="mpn" class="mono" required autocapitalize="characters"></label>
+  <label><span>Manufacturer</span><input name="mfr"></label>
+  <label><span>Distributor part no.</span><input name="dpn" class="mono"></label>
+  <label class="w"><span>Description</span><input name="desc" placeholder="e.g. 10k 0603 1% resistor"></label>
+  <label><span>Value</span><input name="val" placeholder="e.g. 4.7k"></label>
+  <label><span>Package</span><input name="pkg" list="pkgList" placeholder="e.g. 0603"></label>
+  <label><span>Category</span><input name="cat" list="catList"></label>
+  <label><span>Location</span><input name="loc" list="locList" placeholder="Box / drawer"></label>
+  <label><span id="qL">Quantity</span><input name="qty" type="number" inputmode="numeric" min="0" step="1"></label>
+  <label><span>Lot / date code</span><input name="lot" class="mono"></label>
+  <label class="w"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
+  <p class="w small" id="dL"></p>
+  <details class="raw" id="dR"><summary>Label data</summary><code></code></details>
+  <div class="acts"><button type="button" class="del" id="dDel">Delete</button><button type="button" id="dX">Cancel</button><button class="pri" id="dOk">Save</button></div>
+</form></dialog>
+<datalist id="catList"></datalist><datalist id="pkgList"></datalist><datalist id="locList"></datalist>
+<div id="toast" role="status"><span></span><button type="button">Undo</button></div>
+
+<script src="zxing-reader.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS='partslib.v1';
+let items={}, cat='', editing=null, pending=null, lastNew='';
+
+/* ---------- label parsing (ECIA / ISO 15434, as on distributor bags) ---------- */
+const DI={K:'po','14K':'line',P:'cpn','1P':'mpn','30P':'dpn',Q:'qty','1K':'order','11K':'invoice','10K':'invoice2','4L':'coo','1T':'lot','9D':'date','10D':'date','1V':'mfr','11Z':'pick','12Z':'partId','13Z':'loadId','20Z':'pad'};
+function parseLabel(input){
+  let s=String(input).replace(/\r|\n$/g,'')
+    .replace(/\{GS\}|<GS>|\[GS\]|␝/gi,'\x1d').replace(/\{RS\}|<RS>|\[RS\]|␞/gi,'\x1e').replace(/\{EOT\}|<EOT>|␄/gi,'\x04');
+  const r={raw:input};
+  if(/^\[\)>/.test(s)){
+    s=s.replace(/^\[\)>\x1e?\d\d\x1d?/,'').replace(/[\x1e\x04]+$/,'');
+    const parts=s.split(/[\x1d\x1e]/).filter(Boolean);
+    if(parts.length<2) r.noSep=true;
+    for(const p of parts){
+      const m=p.match(/^(\d{0,3}[A-Z])(.*)$/s); if(!m) continue;
+      const k=DI[m[1]]; if(k && !r[k]) r[k]=m[2].trim();
+    }
+  } else {
+    const t=s.trim(), m=t.match(/^(1P|30P|Q|1T|P)(.+)$/);
+    if(m && m[1]!=='P'){ r[DI[m[1]]]=m[2].trim() } else r.mpn=t;
+    r.single=true;
+  }
+  if(r.cpn && !r.dpn && /^\d{2,4}-\S+/.test(r.cpn)) r.dpn=r.cpn;   // distributor stock numbers look like 595-LM358DR
+  if(!r.lot && r.date) r.lot=r.date;
+  r.qty = r.qty ? parseInt(r.qty,10)||0 : 0;
+  return r;
+}
+
+/* ---------- image decoding ---------- */
+async function loadImg(file){
+  try{ return await createImageBitmap(file,{imageOrientation:'from-image'}) }catch(e){}
+  return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+}
+function canvasAt(img,max){
+  const w=img.width,h=img.height,k=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,c.width,c.height);return c;
+}
+let zx=null;
+function zxing(){
+  return zx??=(async()=>{
+    for(let t=0;t<100&&!window.ZXingWASM;t++) await new Promise(r=>setTimeout(r,100));
+    const Z=window.ZXingWASM; if(!Z) throw new Error('Decoder did not load');
+    const url=new URL('zxing_reader.wasm',location.href).href;
+    Z.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith('.wasm')?url:pre+p},fireImmediately:true});
+    return Z;
+  })().catch(e=>{zx=null;throw e});
+}
+const pick=list=>list.find(b=>/^\[\)>/.test(b.text))||list.find(b=>b.text)||null;
+async function decode(file){
+  const img=await loadImg(file);
+  if('BarcodeDetector' in window){
+    try{const f=await new BarcodeDetector({formats:['data_matrix']}).detect(img);const b=f.find(b=>/^\[\)>/.test(b.rawValue))||f[0];if(b)return b.rawValue}catch(e){}
+  }
+  const Z=await zxing();
+  const opts={formats:['DataMatrix','QRCode','PDF417'],tryHarder:true,tryRotate:true,tryInvert:false,tryDownscale:true,textMode:'Plain',maxNumberOfSymbols:4};
+  for(const max of [2000,1200,3000]){
+    const c=canvasAt(img,max),d=c.getContext('2d').getImageData(0,0,c.width,c.height);
+    const hit=pick(await Z.readBarcodes(d,opts)); if(hit) return hit.text;
+  }
+  throw new Error('No barcode found');
+}
+
+/* ---------- storage ---------- */
+const idOf=mpn=>mpn.trim().toUpperCase().replace(/[^A-Z0-9._-]/g,'_').slice(0,140)||'X';
+function readLocal(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}}
+function writeLocal(){try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}}
+async function put(it){
+  items[it.id]=it;
+  writeLocal();
+  render();
+}
+async function del(id){
+  delete items[id];
+  writeLocal();
+  render();
+}
+
+/* ---------- UI ---------- */
+function status(t,err){const s=$('#status');s.textContent=t;s.style.color=err?'#ff9cbd':'#fff'}
+let tt;function toast(t,undo){const el=$('#toast');el.querySelector('span').textContent=t;const b=el.querySelector('button');b.style.display=undo?'':'none';b.onclick=()=>{undo();el.style.display='none'};el.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',6000)}
+
+function render(){
+  const all=Object.values(items);
+  $('#nParts').textContent=all.length;
+  $('#nPcs').textContent=all.reduce((a,b)=>a+(+b.qty||0),0).toLocaleString();
+  const cats=[...new Set(all.map(i=>i.cat).filter(Boolean))].sort();
+  const locs=[...new Set(all.map(i=>i.loc).filter(Boolean))].sort();
+  $('#catList').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+  $('#pkgList').innerHTML=[...new Set(all.map(i=>i.pkg).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('');
+  $('#locList').innerHTML=locs.map(c=>`<option value="${esc(c)}">`).join('');
+  if(cat && !cats.includes(cat)) cat='';
+  $('#cats').innerHTML=cats.length?['',...cats].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'All'}</button>`).join(''):'';
+  const q=$('#q').value.trim().toLowerCase(), so=$('#sort').value;
+  let v=all.filter(i=>(!cat||i.cat===cat)&&(!q||[i.mpn,i.mfr,i.dpn,i.desc,i.val,i.pkg,i.loc,i.cat,i.notes].join(' ').toLowerCase().includes(q)));
+  const cmp={upd:(a,b)=>(b.updated||0)-(a.updated||0),mpn:(a,b)=>a.mpn.localeCompare(b.mpn),loc:(a,b)=>(a.loc||'~').localeCompare(b.loc||'~')||a.mpn.localeCompare(b.mpn),qty:(a,b)=>(b.qty||0)-(a.qty||0)}[so];
+  v.sort(cmp);
+  $('#list').innerHTML=v.length?v.map(i=>`<li class="it${i.id===lastNew?' new':''}" data-id="${esc(i.id)}">
+    <div class="main"><div class="mpn mono">${esc(i.mpn)}</div>
+    <div class="sub">${esc([i.mfr,i.desc].filter(Boolean).join(' · ')||'No description')}</div>
+    <div class="sub">${esc([i.val,i.pkg].filter(Boolean).join(' · '))}</div>
+    <div>${i.loc?`<span class="tag">${esc(i.loc)}</span>`:''}${i.cat?`<span class="tag">${esc(i.cat)}</span>`:''}${(i.bags||[]).length>1?`<span class="tag">${i.bags.length} bags</span>`:''}</div></div>
+    <div class="qty"><button data-d="-1" aria-label="One less">−</button><b>${+i.qty||0}</b><button data-d="1" aria-label="One more">+</button></div></li>`).join('')
+    :`<li class="empty">${all.length?'Nothing matches.':'No parts yet. Scan the 2D code on a bag label to start.'}</li>`;
+  lastNew='';
+}
+
+function openForm(it,scan){
+  editing=it; pending=scan||null;
+  const f=$('#fm'), isNew=!items[it.id];
+  $('#dT').textContent=scan?(isNew?'New part':'Add to existing part'):'Edit part';
+  $('#dS').textContent=scan?[(scan.order||scan.invoice)&&'order '+(scan.order||scan.invoice),scan.po&&'PO '+scan.po,scan.coo&&'made in '+scan.coo].filter(Boolean).join(' · '):'';
+  for(const k of ['mpn','mfr','dpn','desc','val','pkg','cat','loc','lot','notes']) f.elements[k].value=it[k]||'';
+  f.elements.qty.value=scan?(scan.qty||''):(it.qty||0);
+  $('#qL').textContent=scan&&!isNew?`Quantity to add (have ${it.qty||0})`:'Quantity';
+  f.elements.mpn.readOnly=!!(scan&&!isNew);
+  $('#dDel').style.display=scan||isNew?'none':'';
+  const w=$('#dW'),warn=[];
+  if(scan?.noSep) warn.push('Separators were lost (common with keyboard scanners). Check the fields.');
+  if(scan?.single) warn.push('This was a single 1D barcode, not the 2D label code. Check the part number.');
+  if(scan && (it.bags||[]).some(b=>b.lot&&b.lot===scan.lot&&b.order===scan.order&&b.qty===scan.qty)) warn.push('A bag with the same order, lot and quantity was already added. Saving adds it again.');
+  w.hidden=!warn.length; w.textContent=warn.join(' ');
+  $('#dR').hidden=!scan||!scan.raw; if(scan) $('#dR code').textContent=scan.raw.replace(/\x1d/g,'⟨GS⟩').replace(/\x1e/g,'⟨RS⟩').replace(/\x04/g,'⟨EOT⟩');
+  const mp=(it.mpn||'').trim();$('#dL').innerHTML=mp?`<a href="https://www.mouser.com/c/?q=${encodeURIComponent(mp)}" target="_blank" rel="noopener">Look up ${esc(mp)} on Mouser</a> for description and package`:'';
+  $('#dlg').showModal();
+  if(!f.elements.mpn.value) f.elements.mpn.focus();
+}
+
+function ingest(text){
+  const r=parseLabel(text);
+  if(!r.mpn&&text){status('Read the code, but found no part number in it. Fill it in below.',1)}
+  const id=idOf(r.mpn||'');
+  const ex=r.mpn&&items[id];
+  const base=ex?{...ex}:{id,mpn:r.mpn||'',mfr:r.mfr||'',dpn:r.dpn||'',desc:'',cat:'',loc:'',qty:0,notes:'',bags:[],created:Date.now()};
+  if(!ex){base.lot=r.lot||''}
+  openForm(base,r);
+}
+
+$('#fm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target.elements, mpn=f.mpn.value.trim(); if(!mpn) return;
+  const id=idOf(mpn), prevId=editing.id, n=parseInt(f.qty.value,10)||0;
+  let it=items[id]&&id!==prevId?{...items[id]}:{...editing,id};
+  const wasExisting=!!items[id];
+  for(const k of ['mfr','dpn','desc','val','pkg','cat','loc','notes']){const v=f[k].value.trim(); if(v||!pending||!wasExisting) it[k]=v}
+  it.mpn=mpn; it.lot=f.lot.value.trim()||it.lot||'';
+  if(pending){
+    it.qty=(wasExisting?(+it.qty||0):0)+n;
+    const s=pending;
+    it.bags=[...(it.bags||[]),{qty:n,order:s.order||s.invoice||'',po:s.po||'',lot:f.lot.value.trim()||s.lot||'',coo:s.coo||'',supplier:s.supplier||'',at:Date.now()}].slice(-60);
+  } else it.qty=n;
+  it.updated=Date.now(); it.created=it.created||Date.now();
+  $('#dlg').close();
+  if(prevId!==id && items[prevId] && !pending) del(prevId);
+  lastNew=id; put(it);
+  status(pending?`${pending?.qty?'+'+n+' ':''}${mpn} saved`:`${mpn} updated`);
+  pending=null;
+});
+$('#dX').onclick=()=>{$('#dlg').close();pending=null};
+$('#dDel').onclick=()=>{const it={...items[editing.id]};$('#dlg').close();del(it.id);toast(`Deleted ${it.mpn}`,()=>put(it))};
+
+$('#pic').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file) return;
+  status('Reading barcode…');
+  try{ const t=await decode(file); status(''); ingest(t) }
+  catch(err){ status(err.message==='No barcode found'?'No 2D code found in that photo.':err.message,1) }
+});
+
+/* ---------- live camera ---------- */
+let stream=null,busy=false,paused=false,lastTxt='',lastAt=0,loopT=0;
+const vid=$('#vid'),grab=document.createElement('canvas'),gx=grab.getContext('2d',{willReadFrequently:true});
+async function camStart(){
+  $('#camMsg').textContent='Starting camera…';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},focusMode:'continuous'},audio:false});
+    vid.srcObject=stream;await vid.play();
+    const tr=stream.getVideoTracks()[0];try{const c=tr.getCapabilities?.();if(c?.focusMode?.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+    $('#camGo').hidden=true;$('#camStop').textContent='Pause camera';paused=false;$('#camMsg').textContent='Looking for a 2D code…';
+    await zxing();tick();
+  }catch(e){$('#camMsg').textContent='';status(e.name==='NotAllowedError'?'Camera permission was denied. Allow it in the browser settings for this site.':'Camera error: '+e.message,1);$('#camGo').hidden=false}
+}
+function camStop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;clearTimeout(loopT);$('#camGo').hidden=false;$('#camMsg').textContent='';$('#camStop').textContent='Pause camera'}
+async function tick(){
+  clearTimeout(loopT);
+  if(!stream)return;
+  if(!busy&&!paused&&!$('#dlg').open&&vid.readyState>=2){
+    busy=true;
+    try{
+      const vw=vid.videoWidth,vh=vid.videoHeight,k=Math.min(1,1280/Math.max(vw,vh));
+      grab.width=Math.round(vw*k);grab.height=Math.round(vh*k);
+      gx.drawImage(vid,0,0,grab.width,grab.height);
+      const Z=await zxing();
+      const r=await Z.readBarcodes(gx.getImageData(0,0,grab.width,grab.height),{formats:['DataMatrix','QRCode'],tryHarder:true,tryRotate:true,tryInvert:false,tryDownscale:true,textMode:'Plain',maxNumberOfSymbols:1});
+      const hit=pick(r);
+      if(hit&&!(hit.text===lastTxt&&Date.now()-lastAt<4000)){
+        lastTxt=hit.text;beep();$('#camBox').classList.add('hit');setTimeout(()=>$('#camBox').classList.remove('hit'),400);
+        ingest(hit.text);
+      }
+    }catch(e){}
+    busy=false;
+  }
+  loopT=setTimeout(tick,120);
+}
+let ac;function beep(){try{navigator.vibrate?.(80);ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1800;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
+$('#camGo').onclick=camStart;
+$('#camStop').onclick=()=>{if(!stream){camStart();return}paused=!paused;$('#camStop').textContent=paused?'Resume camera':'Pause camera';$('#camMsg').textContent=paused?'Paused':'Looking for a 2D code…';if(paused)vid.pause();else vid.play()};
+$('#dlg').addEventListener('close',()=>{lastAt=Date.now()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)camStop()});
+
+/* ---------- CSV import ---------- */
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(Boolean))}
+$('#imp').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  const rows=parseCSV(await file.text()),h=(rows.shift()||[]).map(x=>x.trim().toLowerCase());
+  const map={mpn:'mpn',manufacturer:'mfr','distributor pn':'dpn',description:'desc',value:'val',package:'pkg',category:'cat',location:'loc',qty:'qty',lot:'lot',notes:'notes'};
+  let n=0;for(const row of rows){const o={};h.forEach((k,i)=>{if(map[k])o[map[k]]=row[i]??''});if(!o.mpn)continue;
+    const id=idOf(o.mpn),ex=items[id]||{id,bags:[],created:Date.now()};
+    items[id]={...ex,...Object.fromEntries(Object.entries(o).filter(([k,v])=>v!=='')),id,qty:parseInt(o.qty,10)||+ex.qty||0,updated:Date.now()};n++}
+  writeLocal();render();toast(`Imported ${n} part${n===1?'':'s'}`);
+});
+const goRaw=()=>{const v=$('#raw').value;if(!v.trim())return;$('#raw').value='';ingest(v)};
+$('#rawGo').onclick=goRaw;
+$('#raw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goRaw()}});
+$('#addMan').onclick=()=>openForm({id:'',mpn:'',qty:0,bags:[]},null);
+$('#q').addEventListener('input',render);$('#sort').addEventListener('change',render);
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;render()});
+$('#list').addEventListener('click',e=>{
+  const li=e.target.closest('li.it');if(!li)return;const it=items[li.dataset.id];if(!it)return;
+  const d=e.target.closest('button[data-d]');
+  if(d){put({...it,qty:Math.max(0,(+it.qty||0)+ +d.dataset.d),updated:Date.now()});return}
+  if(e.target.closest('.main')) openForm({...it},null);
+});
+
+function csv(){
+  const cols=['mpn','mfr','dpn','desc','val','pkg','cat','loc','qty','lot','notes'],head=['MPN','Manufacturer','Distributor PN','Description','Value','Package','Category','Location','Qty','Lot','Notes','Last order','Bags','Updated'];
+  const q=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=Object.values(items).sort((a,b)=>a.mpn.localeCompare(b.mpn)).map(i=>{const b=(i.bags||[]).at(-1)||{};
+    return [...cols.map(c=>i[c]),b.order||'',(i.bags||[]).length,i.updated?new Date(i.updated).toLocaleDateString():''].map(q).join(',')});
+  return [head.join(','),...rows].join('\n');
+}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(csv());toast('CSV copied')}catch(e){toast('Copy was blocked')}};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='parts-library-'+new Date().toLocaleDateString('sv')+'.csv';document.body.append(a);a.click();a.remove()};
+
+/* ---------- startup ---------- */
+items=readLocal(); render(); zxing().catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+$('#where').textContent='Saved in this browser on this phone. Download a CSV now and then as a backup.';
+if(!navigator.mediaDevices?.getUserMedia){$('#camGo').hidden=true;$('#camMsg').textContent='Live camera needs HTTPS. Use From photo.'}
+window.__parse=parseLabel;
+}
+</script>
+</body>
+</html>
